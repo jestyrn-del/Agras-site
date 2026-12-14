@@ -1,0 +1,174 @@
+/* Native controls keep keyboard, label and form behaviour. */
+input {
+  margin: 0;
+  accent-color: var(--ink);
+  color: inherit;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: max(1px, 0.08rem) solid #797b71;
+  border-radius: 0.31rem;
+  background-color: white;
+  cursor: pointer;
+  transition:
+    background-color 140ms,
+    border-color 140ms;
+}
+input[type='radio'] {
+  border-radius: 50%;
+}
+input[type='checkbox']:checked {
+  border-color: var(--ink);
+  background: var(--ink) url('./assets/icons/check.svg') no-repeat center / 100%;
+}
+input[type='radio']:checked {
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 0.2rem white;
+}
+label:hover input:is([type='checkbox'], [type='radio']) {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.18rem #e2ef8a80;
+}
+label:hover input[type='radio']:checked {
+  box-shadow:
+    inset 0 0 0 0.2rem white,
+    0 0 0 0.18rem #e2ef8a80;
+}
+.area-range {
+  appearance: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left center no-repeat,
+    #dedfd8;
+  width: 100%;
+  height: 0.31rem;
+  margin: 0.5rem 0;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+.area-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0.22rem solid var(--ink);
+  border-radius: 50%;
+  background: var(--lime);
+}
+.area-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0.22rem solid var(--ink);
+  border-radius: 50%;
+  background: var(--lime);
+}
+.cost-unit {
+  white-space: nowrap;
+}
+.control-label strong {
+  background: var(--pale);
+  padding: 0.35rem 0.9rem;
+  border-radius: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.control-label {
+  gap: 1rem;
+}
+.range-labels {
+  font-size: 0.875rem;
+  color: #555;
+}
+.text-input-label input,
+.contact-form input:not([type='checkbox']),
+.contact-form select {
+  display: block;
+  appearance: none;
+  border: 1px solid transparent;
+  background: var(--pale);
+  color: var(--ink);
+  border-radius: 1.5rem;
+  font:
+    500 0.8125rem/1.3 Geist,
+    sans-serif;
+  padding: 0.55rem 1rem;
+  width: 100%;
+  min-width: 0;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+input[type='number'] {
+  appearance: textfield;
+}
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.text-input-label input {
+  margin: 0.75rem 0;
+}
+.contact-form select {
+  cursor: pointer;
+  padding-right: 2.25rem;
+  background: var(--pale) url('/Assets/Common-Arrow-Down.svg') right 1rem center / 0.75rem auto no-repeat;
+}
+input::placeholder {
+  color: #60635c;
+  opacity: 1;
+}
+.contact-form :is(input:not([type='checkbox']), select):hover,
+.text-input-label input:hover {
+  border-color: #c5c6bf;
+}
+.contact-form :is(input:not([type='checkbox']), select):focus,
+.text-input-label input:focus {
+  background-color: white;
+  border-color: #444;
+  outline: 0.18rem solid #e2ef8a91;
+  outline-offset: 0;
+}
+.contact-form :is(input, select):user-invalid,
+.text-input-label input:invalid {
+  border-color: #ae3d2c;
+}
+.form-success {
+  background: #f4f8d5;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  align-self: start;
+  font-size: 1rem;
+}
+.consent input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+}
+@media (max-width: 45em) {
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .form-row {
+    flex-wrap: wrap;
+  }
+  .control-label {
+    font-size: 1rem;
+  }
+  .control-label strong {
+    padding-inline: 0.5rem;
+  }
+  .area-range {
+    margin: 0.75rem 0;
+  }
+}
+@media (forced-colors: active) {
+  input[type='checkbox'],
+  input[type='radio'],
+  .area-range {
+    appearance: auto;
+  }
+}

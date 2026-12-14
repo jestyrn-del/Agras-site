@@ -11,7 +11,12 @@ import Telegram from '../public/Assets/Common-Telegram.svg'
 
 import HeroPhantom from '../public/Assets/Hero-Phantom.svg'
 
-import HeroBgr from '../public/Assets/Hero-Background.svg'
+import { Artwork } from './components/Artwork'
+import arrow from './assets/icons/arrow.svg'
+import chevron from './assets/icons/chevron.svg'
+import file from './assets/icons/file.svg'
+import menu from './assets/icons/menu.svg'
+import close from './assets/icons/close.svg'
 import DroneImage from '../public/Assets/Drone-HD-580.svg'
 
 const products = Array.from({ length: 8 }, () => ({
@@ -288,9 +293,7 @@ function Header() {
         aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
         onClick={() => setMenuOpen(!menuOpen)}
       >
-        <span />
-        <span />
-        <span />
+        <img src={menuOpen ? close : menu} alt="" />
       </button>
 
       <nav
@@ -361,11 +364,6 @@ function Hero() {
     <section className="hero-section" id="home">
       <Header />
       <div className="hero-background">
-        <div className="hero-background-container">
-          <img src={HeroBgr} alt="" />
-        </div>
-
-        <div className="hero-background-blur" />
         <div className="hero-background-frame" />
 
         <div className="hero-background-card">
@@ -576,7 +574,7 @@ function Quiz() {
               <h3>Спасибо, решение уже почти готово</h3>
               <p>Оставьте контакты в форме ниже, и специалист свяжется с вами для уточнения деталей.</p>
               <a className="button button-lime" href="#callback">
-                Оставить контакты <span aria-hidden="true">↓</span>
+                Оставить контакты <img className="arrow-down" src={arrow} alt="" />
               </a>
             </div>
           ) : (
@@ -614,7 +612,7 @@ function Quiz() {
                         )
                       }
                     />
-                    <span className="checkmark" />
+
                     {option}
                   </label>
                 ))}
@@ -633,7 +631,7 @@ function Quiz() {
                     setSelected([])
                   }}
                 >
-                  Дальше <span aria-hidden="true">→</span>
+                  Дальше <img src={arrow} alt="" />
                 </button>
               </div>
             </>
@@ -645,6 +643,8 @@ function Quiz() {
 }
 
 function Calculator() {
+  const minArea = 100
+  const maxArea = 5000
   const [hectares, setHectares] = useState(3000)
   const [selectedCrops, setSelectedCrops] = useState<string[]>([
     'Пропашные (кукуруза, подсолнечник)',
@@ -671,15 +671,16 @@ function Calculator() {
               id="area-range"
               className="area-range"
               type="range"
-              min="100"
-              max="5000"
+              min={minArea}
+              max={maxArea}
               step="100"
+              style={{ backgroundSize: `${((hectares - minArea) / (maxArea - minArea)) * 100}% 100%` }}
               value={hectares}
               onChange={(event) => setHectares(Number(event.target.value))}
             />
             <div className="range-labels">
-              <span>100</span>
-              <span>5 000</span>
+              <span>{minArea}</span>
+              <span>{maxArea.toLocaleString('ru-RU')}</span>
             </div>
             <fieldset className="crop-field">
               <legend>2. Культуры</legend>
@@ -707,11 +708,12 @@ function Calculator() {
               ))}
             </fieldset>
             <label className="text-input-label">
-              3. Стоимость обработки своим дроном, ₽/га
+              3. Стоимость обработки своим дроном, <span className="cost-unit">₽/га</span>
               <input
                 type="number"
                 placeholder="Введите данные"
                 min="0"
+                id="drone-cost"
                 value={droneCost}
                 onChange={(event) => setDroneCost(event.target.value)}
               />
@@ -722,6 +724,7 @@ function Calculator() {
                 type="number"
                 placeholder="Введите данные"
                 min="0"
+                id="contractor-cost"
                 value={contractorCost}
                 onChange={(event) => setContractorCost(event.target.value)}
               />
@@ -741,21 +744,26 @@ function Calculator() {
             </fieldset>
           </div>
           <aside className="calculator-result">
-            <span className="section-kicker">Экономия за сезон</span>
-            <h3>
-              {!hasCosts
-                ? 'Введите стоимость обработки'
-                : costDifference > 0
-                  ? 'Потенциальная экономия за сезон'
-                  : costDifference < 0
-                    ? 'Дополнительные затраты относительно подрядчика'
-                    : 'Разницы по затратам нет'}
+            <h3 className="section-kicker">
+              {!hasCosts || costDifference > 0
+                ? 'Экономия за сезон'
+                : costDifference < 0
+                  ? 'Дополнительные затраты относительно подрядчика'
+                  : 'Разницы по затратам нет'}
             </h3>
-            <strong className="saving-value">
-              {hasCosts
-                ? `${estimatedSaving > 0 ? '+' : ''}${estimatedSaving.toLocaleString('ru-RU')} ₽`
-                : '—'}
-            </strong>
+            <output
+              htmlFor="area-range drone-cost contractor-cost"
+              className={hasCosts ? 'saving-value' : 'calculator-hint'}
+            >
+              {hasCosts ? (
+                `${estimatedSaving > 0 ? '+' : ''}${estimatedSaving.toLocaleString('ru-RU')} ₽`
+              ) : (
+                <>
+                  <Artwork name="calculator" />
+                  Введите стоимость обработки
+                </>
+              )}
+            </output>
             <p>
               {hasCosts
                 ? `Расчёт для ${hectares.toLocaleString('ru-RU')} га по разнице введённых затрат на гектар. Выбранные культуры: ${selectedCrops.length ? selectedCrops.join(', ') : 'не выбраны'}.`
@@ -818,7 +826,11 @@ function Cases() {
             <article className="case-card" key={title}>
               <div className={`case-visual case-visual-${index}`}>
                 <span>{label}</span>
-                <b aria-hidden="true">{['♧ ♧ ♧', '♧ ♧ ♧ ♧', '▧ ▧ ▧'][index]}</b>
+                <div className="case-icons">
+                  {[0, 1, 2].map((key) => (
+                    <Artwork name={(['plant', 'orchard', 'hangar'] as const)[index]} key={key} />
+                  ))}
+                </div>
               </div>
               <div className="case-copy">
                 <span className="case-category">
@@ -839,13 +851,13 @@ function Cases() {
 function Partners() {
   const [offset, setOffset] = useState(0)
   const partners = [
-    'Поставщики техники',
-    'Лизинговые компании',
-    'Сервисные центры',
-    'Агросервисы',
-    'Учебные площадки',
-    'Сельхозпроизводители',
-  ]
+    ['Поставщики техники', 'drone'],
+    ['Лизинговые компании', 'agreement'],
+    ['Сервисные центры', 'tools'],
+    ['Агросервисы', 'plant'],
+    ['Учебные площадки', 'course'],
+    ['Сельхоз\u00adпроизводители', 'grain'],
+  ] as const
   return (
     <section className="partners-section" id="partners">
       <div className="content-wrap">
@@ -856,18 +868,18 @@ function Partners() {
             aria-label="Назад"
             onClick={() => setOffset((offset + partners.length - 1) % partners.length)}
           >
-            ‹
+            <img src={chevron} alt="" />
           </button>
           <div className="partner-grid">
-            {[...partners.slice(offset), ...partners.slice(0, offset)].map((partner, index) => (
+            {[...partners.slice(offset), ...partners.slice(0, offset)].map(([partner, icon]) => (
               <div className="partner-mark" key={partner}>
-                <span>0{index + 1}</span>
+                <Artwork name={icon} />
                 <strong>{partner}</strong>
               </div>
             ))}
           </div>
           <button type="button" aria-label="Вперёд" onClick={() => setOffset((offset + 1) % partners.length)}>
-            ›
+            <img src={chevron} alt="" />
           </button>
         </div>
       </div>
@@ -889,7 +901,7 @@ function Team() {
           {roles.map(([role, description], index) => (
             <article className="team-card" key={role}>
               <div className={`team-portrait portrait-${index}`}>
-                <span>{['А', 'И', 'П', 'Д'][index]}</span>
+                <Artwork name={(['calculator', 'tools', 'drone'] as const)[index]} />
               </div>
               <h3>{role}</h3>
               <p>{description}</p>
@@ -905,21 +917,24 @@ function Blog() {
   const [offset, setOffset] = useState(0)
   const articles = [
     [
+      'agreement',
       'Документы • 7 мин',
       'Регистрация агродрона в Росавиации: пошагово',
       'Что подготовить заранее и сколько времени занимают основные этапы.',
     ],
     [
+      'drone',
       'Выбор техники • 5 мин',
       'Как подобрать агродрон под площадь и культуру',
       'Разбираем важные параметры бака, производительности и комплектации.',
     ],
     [
+      'tools',
       'Сервис • 6 мин',
       'Как подготовить технику к сезону обработок',
       'Чек-лист технического обслуживания перед первым вылетом.',
     ],
-  ]
+  ] as const
   return (
     <section className="blog-section" id="blog">
       <div className="content-wrap">
@@ -930,14 +945,14 @@ function Blog() {
             aria-label="Назад"
             onClick={() => setOffset((offset + articles.length - 1) % articles.length)}
           >
-            ‹
+            <img src={chevron} alt="" />
           </button>
           <div className="blog-grid">
             {[...articles.slice(offset), ...articles.slice(0, offset)].map(
-              ([category, title, text], index) => (
+              ([icon, category, title, text]) => (
                 <article className="blog-card" key={title}>
-                  <div className={`blog-visual blog-visual-${index}`}>
-                    <span>{['01', '02', '03'][index]}</span>
+                  <div className="blog-visual">
+                    <Artwork name={icon} />
                   </div>
                   <div className="blog-copy">
                     <span>{category}</span>
@@ -950,7 +965,7 @@ function Blog() {
             )}
           </div>
           <button type="button" aria-label="Вперёд" onClick={() => setOffset((offset + 1) % articles.length)}>
-            ›
+            <img src={chevron} alt="" />
           </button>
         </div>
       </div>
@@ -967,7 +982,8 @@ function Documents() {
           {documents.map((document) => (
             <a href="#callback" key={document}>
               <span>{document}</span>
-              <span className="download-icon" aria-hidden="true">
+              <span className="download-icon">
+                <img src={file} alt="" />
                 PDF
               </span>
             </a>
@@ -1007,8 +1023,8 @@ function ContactForm({ compact = false }: { compact?: boolean }) {
       />
       {!compact && (
         <div className="form-row">
-          <input name="area" type="number" min="1" placeholder="Площадь, га" />
-          <select name="region" defaultValue="">
+          <input name="area" aria-label="Площадь, га" type="number" min="1" placeholder="Площадь, га" />
+          <select aria-label="Регион" name="region" defaultValue="">
             <option value="" disabled>
               Регион
             </option>
@@ -1098,7 +1114,9 @@ function Footer() {
             </a>
           </div>
         </div>
-        <div className="footer-map" aria-hidden="true" />
+        <div className="footer-landscape" aria-hidden="true">
+          <img src={DroneImage} alt="" />
+        </div>
         <div className="footer-bottom">
           <span>© 2026 Аграс. Все права защищены.</span>
           <a href="#documents">Политика конфиденциальности</a>
