@@ -1,3 +1,19 @@
+import AgroDrone from '../../public/Assets/Company-AgroDrone.svg';
+import AgroPlaner from '../../public/Assets/Company-AgroPalner.svg';
+import AgroSputnik from '../../public/Assets/Company-AgroSput.svg';
+import AgroSphere from '../../public/Assets/Company-AgroSphere.svg';
+import Albatros from '../../public/Assets/Company-Albatros.svg';
+import Lipeck from '../../public/Assets/Company-Lipeck.svg';
+
+const companyLogos = {
+  agroDrone: AgroDrone,
+  agroPlaner: AgroPlaner,
+  agroSputnik: AgroSputnik,
+  agroSphere: AgroSphere,
+  albatros: Albatros,
+  lipeck: Lipeck,
+} as const;
+
 // Decorative vector artwork. Each pictogram is paired with its text in the page.
 const paths = {
   drone: (
