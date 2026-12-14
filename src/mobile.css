@@ -72,20 +72,6 @@
     width: 1rem;
     filter: invert(1);
   }
-  .site-nav.is-open {
-    max-height: min(75dvh, 38.125rem);
-    font-size: max(16px, 1rem);
-  }
-  .site-nav-trigger,
-  .site-nav-link,
-  .nav-dropdown a {
-    display: flex;
-    align-items: center;
-    min-height: 2em;
-  }
-  .nav-dropdown a {
-    font-size: max(14px, 0.875rem);
-  }
   /* Both layers align to the same image coordinates. Only the inset is sharp. */
   .hero-section {
     --stage-top: 0rem;

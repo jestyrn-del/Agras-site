@@ -1,6 +1,6 @@
 import './App.css'
-import { useState, useRef } from 'react'
-import { useMobile } from './useMobile'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useCompactHeader, useMobile } from './useMobile'
 import CropTreatments from './components/CropTreatments'
 import { PartnerLogos } from './components/PartnerLogos'
 
@@ -18,6 +18,7 @@ import chevron from './assets/icons/chevron.svg'
 import file from './assets/icons/file.svg'
 import menu from './assets/icons/menu.svg'
 import close from './assets/icons/close.svg'
+import phone from './assets/icons/phone.svg'
 import DroneImage from '../public/Assets/Drone-HD-580.svg'
 
 const heroPhantom = `${import.meta.env.BASE_URL}Assets/Hero-Phantom.svg`
@@ -237,6 +238,7 @@ const navLinks: NavLink[] = [
   {
     id: 'company',
     title: 'о компании',
+    href: '#team',
     groups: [
       {
         title: 'О компании',
@@ -251,6 +253,7 @@ const navLinks: NavLink[] = [
   {
     id: 'contacts',
     title: 'контакты',
+    href: '#contacts',
     groups: [
       {
         title: 'Связаться с нами',
@@ -273,90 +276,158 @@ function SectionTitle({ children, description }: { children: string; description
   )
 }
 
+function Navigation({ drawer = false }: { drawer?: boolean }) {
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(drawer ? 'equipment' : null)
+
+  return (
+    <nav
+      className={drawer ? 'drawer-nav' : 'site-nav'}
+      aria-label="Основная навигация"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !drawer) setActiveDropdown(null)
+      }}
+    >
+      {navLinks.map((item) => {
+        // On small screens the company and contact entries go directly to their sections.
+        const groups = drawer && item.href ? undefined : item.groups
+        const isOpen = activeDropdown === item.id
+
+        return (
+          <div className="nav-item" key={item.id}>
+            {groups ? (
+              <>
+                <button
+                  className="site-nav-trigger"
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`nav-panel-${item.id}`}
+                  onClick={() => setActiveDropdown(isOpen ? null : item.id)}
+                >
+                  {item.title}
+                  <img src={ArrowDown} alt="" />
+                </button>
+                <div
+                  className={`nav-dropdown nav-dropdown--${item.id}`}
+                  id={`nav-panel-${item.id}`}
+                  hidden={!isOpen}
+                >
+                  {groups.map((group, index) => (
+                    <div className="nav-dropdown-group" key={`${item.id}-${index}`}>
+                      {group.title && (!drawer || groups.length > 1) && (
+                        <span className="nav-dropdown-heading">{group.title}</span>
+                      )}
+                      {group.links.map((link) => (
+                        <a href={link.href} key={link.title} onClick={() => setActiveDropdown(null)}>
+                          {link.title}
+                        </a>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <a className="site-nav-link" href={item.href} onClick={() => setActiveDropdown(null)}>
+                {item.title}
+              </a>
+            )}
+          </div>
+        )
+      })}
+    </nav>
+  )
+}
+
+function HeaderContacts({ drawer = false }: { drawer?: boolean }) {
+  return (
+    <div className={drawer ? 'drawer-contacts' : 'header-actions'}>
+      <a className="social-link" href="https://t.me/">
+        <img src={Telegram} alt="Telegram" />
+      </a>
+      <a className="social-link" href="https://max.ru/">
+        <img src={Max} alt="MAX" />
+      </a>
+      {drawer && (
+        <a className="social-link" href="#callback">
+          <img src={phone} alt="Заказать обратный звонок" />
+        </a>
+      )}
+    </div>
+  )
+}
+
+function HeroActions({ drawer = false }: { drawer?: boolean }) {
+  return (
+    <div className={drawer ? 'drawer-actions' : 'hero-buttons'}>
+      <a className="button button-lime" href="#callback">
+        получить консультацию
+      </a>
+      <a className="button button-dark" href="#models">
+        в каталог
+      </a>
+    </div>
+  )
+}
+
+function MenuDrawer() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
+  const dismiss = () => dialog.current?.close()
+
+  useLayoutEffect(() => {
+    if (open) dialog.current?.showModal()
+  }, [open])
+
+  return (
+    <>
+      <button
+        className="menu-toggle"
+        type="button"
+        aria-expanded={open}
+        aria-controls="header-menu"
+        aria-haspopup="dialog"
+        aria-label="Открыть меню"
+        onClick={() => setOpen(true)}
+      >
+        <img src={menu} alt="" />
+      </button>
+      <dialog
+        className="menu-dialog"
+        id="header-menu"
+        aria-label="Меню"
+        ref={dialog}
+        onClose={() => setOpen(false)}
+        onClick={(event) => {
+          if (
+            event.target === event.currentTarget ||
+            (event.target instanceof Element && event.target.closest('a'))
+          )
+            dismiss()
+        }}
+      >
+        {open && (
+          <div className="menu-panel">
+            <button type="button" className="menu-close" aria-label="Закрыть меню" onClick={dismiss}>
+              <img src={close} alt="" />
+            </button>
+            <Navigation drawer />
+            <HeaderContacts drawer />
+            <HeroActions drawer />
+          </div>
+        )}
+      </dialog>
+    </>
+  )
+}
+
 function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
-
-  const closeMenus = () => {
-    setActiveDropdown(null)
-    setMenuOpen(false)
-  }
-
+  const compact = useCompactHeader()
   return (
     <header className="site-header">
       <a className="brand" href="#home" aria-label="Аграс, на главную">
         <img src={Logo} alt="Аграс" />
       </a>
-
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-expanded={menuOpen}
-        aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
-        onClick={() => setMenuOpen(!menuOpen)}
-      >
-        <img src={menuOpen ? close : menu} alt="" />
-      </button>
-
-      <nav
-        className={menuOpen ? 'site-nav is-open' : 'site-nav'}
-        aria-label="Основная навигация"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') closeMenus()
-        }}
-      >
-        {navLinks.map((item) => {
-          const isOpen = activeDropdown === item.id
-
-          return (
-            <div className="nav-item" key={item.id}>
-              {item.groups ? (
-                <>
-                  <button
-                    className="site-nav-trigger"
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`nav-panel-${item.id}`}
-                    onClick={() => setActiveDropdown(isOpen ? null : item.id)}
-                  >
-                    {item.title}
-                    <img src={ArrowDown} alt="" />
-                  </button>
-                  <div
-                    className={`nav-dropdown nav-dropdown--${item.id}`}
-                    id={`nav-panel-${item.id}`}
-                    hidden={!isOpen}
-                  >
-                    {item.groups.map((group, index) => (
-                      <div className="nav-dropdown-group" key={`${item.id}-${index}`}>
-                        {group.title && <span className="nav-dropdown-heading">{group.title}</span>}
-                        {group.links.map((link) => (
-                          <a href={link.href} key={link.title} onClick={closeMenus}>
-                            {link.title}
-                          </a>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <a className="site-nav-link" href={item.href} onClick={closeMenus}>
-                  {item.title}
-                </a>
-              )}
-            </div>
-          )
-        })}
-      </nav>
-
-      <div className="header-actions">
-        <a className="social-link" href="https://t.me/">
-          <img src={Telegram} alt="Telegram" />
-        </a>
-        <a className="social-link" href="https://max.ru/">
-          <img src={Max} alt="Max" />
-        </a>
-      </div>
+      {compact ? <MenuDrawer /> : <Navigation />}
+      <HeaderContacts />
     </header>
   )
 }
@@ -391,14 +462,7 @@ function Hero() {
           </div>
         </div>
         <div className="hero-bottom">
-          <div className="hero-buttons">
-            <a className="button button-lime" href="#callback">
-              получить консультацию
-            </a>
-            <a className="button button-dark" href="#models">
-              в каталог
-            </a>
-          </div>
+          <HeroActions />
         </div>
       </div>
       <div className="hero-drone">

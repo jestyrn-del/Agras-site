@@ -1,0 +1,158 @@
+/* The native dialog keeps focus inside the menu, above the clipped hero. */
+html:has(.menu-dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.menu-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: #000;
+  overflow: hidden;
+}
+
+.menu-dialog::backdrop {
+  background: rgb(255 255 255 / 20%);
+}
+
+/* WebKit can skip backdrop-filter on modal backdrops. A top-layer dialog stays sharp. */
+.page:has(.menu-dialog[open]) {
+  filter: blur(0.625rem);
+}
+
+.menu-panel {
+  width: min(21.4375rem, 100%);
+  height: 100%;
+  margin-left: auto;
+  padding: max(1.3125rem, env(safe-area-inset-top)) max(1.125rem, env(safe-area-inset-right))
+    max(1.3125rem, env(safe-area-inset-bottom)) 1.1875rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.5rem;
+  background: white;
+  border-radius: 0.625rem 0 0 0.625rem;
+  box-shadow: 0 0.15rem 2.96875rem #0003;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menu-panel > * {
+  flex: none;
+}
+
+.menu-close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: max(2rem, 28px);
+  height: max(2rem, 28px);
+  margin-bottom: -1.25rem;
+  background: #171717;
+  border-radius: 50%;
+}
+
+.menu-close img {
+  width: 1.125rem;
+  filter: invert(1);
+}
+
+.drawer-nav {
+  display: grid;
+  width: 100%;
+  gap: 1.875rem;
+  font:
+    600 max(1.25rem, 16px)/1.6 Geist,
+    sans-serif;
+}
+
+.drawer-nav .site-nav-trigger,
+.drawer-nav .site-nav-link {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.drawer-nav .nav-dropdown:not([hidden]) {
+  position: static;
+  min-width: 0;
+  padding: 1rem 0 0;
+  box-shadow: none;
+  font-size: max(0.875rem, 13px);
+  line-height: 1.285714;
+  font-weight: 500;
+}
+
+.drawer-nav .nav-dropdown-group {
+  gap: 1rem;
+}
+
+.drawer-contacts {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.drawer-contacts img {
+  width: max(2rem, 28px);
+}
+
+.drawer-actions {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  max-width: 100%;
+}
+
+.drawer-actions .button {
+  width: 15.75rem;
+  max-width: 100%;
+  min-height: 2.5625rem;
+  padding: 0.5rem 0;
+  font-size: max(1.125rem, 14px);
+}
+
+.drawer-actions .button-dark {
+  width: 8rem;
+  background: black;
+}
+
+/* Extend the touch targets without shifting the labels. */
+.menu-panel a,
+.drawer-nav button {
+  position: relative;
+}
+
+.menu-panel :is(a, button)::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem 0;
+}
+
+.menu-panel .menu-close::after,
+.drawer-contacts a::after {
+  left: -0.5rem;
+  right: -0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-dialog[open] .menu-panel {
+    animation: open-menu 200ms ease-out;
+  }
+
+  @keyframes open-menu {
+    from {
+      transform: translateX(100%);
+    }
+  }
+}
