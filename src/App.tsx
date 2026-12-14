@@ -1,5 +1,8 @@
 import './App.css'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import { useMobile } from './useMobile'
+import CropTreatments from './components/CropTreatments'
+import { PartnerLogos } from './components/PartnerLogos'
 
 import FieldMap from './components/FieldMap/FieldMap'
 
@@ -9,8 +12,6 @@ import Logo from '../public/Assets/Common-Logo.svg'
 import Max from '../public/Assets/Common-Max.svg'
 import Telegram from '../public/Assets/Common-Telegram.svg'
 
-import HeroPhantom from '../public/Assets/Hero-Phantom.svg'
-
 import { Artwork } from './components/Artwork'
 import arrow from './assets/icons/arrow.svg'
 import chevron from './assets/icons/chevron.svg'
@@ -19,6 +20,7 @@ import menu from './assets/icons/menu.svg'
 import close from './assets/icons/close.svg'
 import DroneImage from '../public/Assets/Drone-HD-580.svg'
 
+const heroPhantom = `${import.meta.env.BASE_URL}Assets/Hero-Phantom.svg`
 const products = Array.from({ length: 8 }, () => ({
   name: 'HD 580',
   model: 'vector AGR',
@@ -400,7 +402,7 @@ function Hero() {
         </div>
       </div>
       <div className="hero-drone">
-        <img src={HeroPhantom} alt="Агродрон" />
+        <img src={heroPhantom} alt="Агродрон" />
       </div>
     </section>
   )
@@ -463,7 +465,7 @@ function Directions() {
   return (
     <section className="section-band directions-section" id="directions">
       <div className="content-wrap">
-        <SectionTitle description="Которые закрывают весь цикл — от выбора борта до ремонта в разгар сезона.">
+        <SectionTitle description="Которые закрывают весь цикл — от выбора борта до ремонта в разгар сезона.">
           Шесть направлений
         </SectionTitle>
         <div className="direction-grid">
@@ -517,6 +519,7 @@ function Situations() {
 }
 
 function Trailer() {
+  const mobile = useMobile()
   const trailers = [
     ['Базовый', '1 борт', 'Для небольших площадей и работы в одиночку.'],
     ['Стандарт', '2 борта', 'Растворный узел, генератор, площадка пилота.'],
@@ -530,8 +533,8 @@ function Trailer() {
         </SectionTitle>
         <div className="trailer-grid">
           <p className="trailer-intro">
-            Подберём конфигурацию под вашу задачу: число бортов, растворный узел, отсек под генератор,
-            площадку для пилота на крыше.
+            {mobile && 'Мы не перепродаём чужие прицепы — варим и собираем свои. '}Подберём конфигурацию под
+            вашу задачу: число бортов, растворный узел, отсек под генератор, площадку для пилота на крыше.
           </p>
           {trailers.map(([name, count, text]) => (
             <article className="trailer-card" key={name}>
@@ -558,14 +561,21 @@ function Trailer() {
 }
 
 function Quiz() {
+  const mobile = useMobile()
   const [step, setStep] = useState(0)
   const [selected, setSelected] = useState<string[]>([])
   const isComplete = step === quizQuestions.length
   return (
     <section className="quiz-section" id="quiz">
       <div className="content-wrap">
-        <SectionTitle description="Ответьте на несколько вопросов — подготовим персональную рекомендацию.">
-          Подберём персональное решение под ваши цели за 7 вопросов
+        <SectionTitle
+          description={
+            mobile
+              ? 'Которые закрывают весь цикл — от выбора борта до ремонта в разгар сезона'
+              : 'Ответьте на несколько вопросов — подготовим персональную рекомендацию.'
+          }
+        >
+          Подберём персональное решение под ваши цели за 7 вопросов
         </SectionTitle>
         <div className="quiz-panel">
           {isComplete ? (
@@ -642,7 +652,36 @@ function Quiz() {
   )
 }
 
+function Payback({ saving, price }: { saving: number | null; price: number }) {
+  function formatPayback() {
+    if (saving === null) return 'Введите данные'
+    if (saving <= 0) return 'Нет экономии'
+    if (price <= 0) return 'Введите данные'
+    const seasons = price / saving
+    if (seasons < 0.1) return 'Менее 0,1 сезона'
+    const value = Math.round(seasons * 10) / 10
+    const plural = new Intl.PluralRules('ru').select(value)
+    const unit = plural === 'one' ? 'сезон' : plural === 'many' ? 'сезонов' : 'сезона'
+    return `${value.toLocaleString('ru-RU')} ${unit}`
+  }
+  return (
+    <>
+      <h3 className="section-kicker">Окупаемость</h3>
+      <output className="saving-value" htmlFor="area-range contractor-cost drone-cost purchase-price">
+        {formatPayback()}
+      </output>
+      <p>
+        {saving === null || price <= 0
+          ? 'Укажите цену подрядчика, затем расходы на обработку своим дроном и стоимость техники. В площадь за сезон включите все проходы.'
+          : `Разница в затратах за сезон составляет ${saving.toLocaleString('ru-RU')} ₽. Оценка учитывает общую площадь всех обработок и разницу тарифов без потерь урожая.`}
+      </p>
+    </>
+  )
+}
+
 function Calculator() {
+  const mobile = useMobile()
+  const [purchasePrice, setPurchasePrice] = useState('')
   const minArea = 100
   const maxArea = 5000
   const [hectares, setHectares] = useState(3000)
@@ -657,10 +696,25 @@ function Calculator() {
   const hasCosts =
     contractorCost !== '' && droneCost !== '' && Number(contractorCost) >= 0 && Number(droneCost) >= 0
   const estimatedSaving = Math.round(hectares * costDifference)
+  const droneCostField = (
+    <label className="text-input-label">
+      {!mobile && '3. '}Стоимость обработки своим дроном, <span className="cost-unit">₽/га</span>
+      <input
+        type="number"
+        inputMode="decimal"
+        step="any"
+        placeholder="Введите данные"
+        min="0"
+        id="drone-cost"
+        value={droneCost}
+        onChange={(event) => setDroneCost(event.target.value)}
+      />
+    </label>
+  )
   return (
     <section className="calculator-section" id="calculator">
       <div className="content-wrap">
-        <SectionTitle>Посчитайте, за сколько окупится ваш агродрон</SectionTitle>
+        <SectionTitle>Посчитайте, за сколько окупится ваш агродрон</SectionTitle>
         <div className="calculator-layout">
           <div className="calculator-controls">
             <label className="control-label" htmlFor="area-range">
@@ -674,7 +728,11 @@ function Calculator() {
               min={minArea}
               max={maxArea}
               step="100"
-              style={{ backgroundSize: `${((hectares - minArea) / (maxArea - minArea)) * 100}% 100%` }}
+              style={
+                mobile
+                  ? undefined
+                  : { backgroundSize: `${((hectares - minArea) / (maxArea - minArea)) * 100}% 100%` }
+              }
               value={hectares}
               onChange={(event) => setHectares(Number(event.target.value))}
             />
@@ -707,21 +765,14 @@ function Calculator() {
                 </label>
               ))}
             </fieldset>
-            <label className="text-input-label">
-              3. Стоимость обработки своим дроном, <span className="cost-unit">₽/га</span>
-              <input
-                type="number"
-                placeholder="Введите данные"
-                min="0"
-                id="drone-cost"
-                value={droneCost}
-                onChange={(event) => setDroneCost(event.target.value)}
-              />
-            </label>
+            <CropTreatments crops={selectedCrops} visible={mobile} />
+            {!mobile && droneCostField}
             <label className="text-input-label">
               4. Цена обработки 1 га подрядчиком, ₽
               <input
                 type="number"
+                inputMode="decimal"
+                step="any"
                 placeholder="Введите данные"
                 min="0"
                 id="contractor-cost"
@@ -729,6 +780,24 @@ function Calculator() {
                 onChange={(event) => setContractorCost(event.target.value)}
               />
             </label>
+            {mobile && contractorCost !== '' && (
+              <>
+                {droneCostField}
+                <label className="text-input-label">
+                  Стоимость техники, ₽
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="any"
+                    min="0"
+                    id="purchase-price"
+                    placeholder="Введите данные"
+                    value={purchasePrice}
+                    onChange={(event) => setPurchasePrice(event.target.value)}
+                  />
+                </label>
+              </>
+            )}
             <fieldset className="crop-field">
               <legend>5. Что уже есть</legend>
               {[
@@ -744,33 +813,39 @@ function Calculator() {
             </fieldset>
           </div>
           <aside className="calculator-result">
-            <h3 className="section-kicker">
-              {!hasCosts || costDifference > 0
-                ? 'Экономия за сезон'
-                : costDifference < 0
-                  ? 'Дополнительные затраты относительно подрядчика'
-                  : 'Разницы по затратам нет'}
-            </h3>
-            <output
-              htmlFor="area-range drone-cost contractor-cost"
-              className={hasCosts ? 'saving-value' : 'calculator-hint'}
-            >
-              {hasCosts ? (
-                `${estimatedSaving > 0 ? '+' : ''}${estimatedSaving.toLocaleString('ru-RU')} ₽`
-              ) : (
-                <>
-                  <Artwork name="calculator" />
-                  Введите стоимость обработки
-                </>
-              )}
-            </output>
-            <p>
-              {hasCosts
-                ? `Расчёт для ${hectares.toLocaleString('ru-RU')} га по разнице введённых затрат на гектар. Выбранные культуры: ${selectedCrops.length ? selectedCrops.join(', ') : 'не выбраны'}.`
-                : 'Укажите стоимость обработки подрядчиком и собственным дроном за гектар. Расчёт не включает стоимость покупки техники и зависит от вашей комплектации.'}
-            </p>
+            {mobile ? (
+              <Payback saving={hasCosts ? estimatedSaving : null} price={Number(purchasePrice)} />
+            ) : (
+              <>
+                <h3 className="section-kicker">
+                  {!hasCosts || costDifference > 0
+                    ? 'Экономия за сезон'
+                    : costDifference < 0
+                      ? 'Дополнительные затраты относительно подрядчика'
+                      : 'Разницы по затратам нет'}
+                </h3>
+                <output
+                  htmlFor="area-range drone-cost contractor-cost"
+                  className={hasCosts ? 'saving-value' : 'calculator-hint'}
+                >
+                  {hasCosts ? (
+                    `${estimatedSaving > 0 ? '+' : ''}${estimatedSaving.toLocaleString('ru-RU')} ₽`
+                  ) : (
+                    <>
+                      <Artwork name="calculator" />
+                      Введите стоимость обработки
+                    </>
+                  )}
+                </output>
+                <p>
+                  {hasCosts
+                    ? `Расчёт для ${hectares.toLocaleString('ru-RU')} га по разнице введённых затрат на гектар. Выбранные культуры: ${selectedCrops.length ? selectedCrops.join(', ') : 'не выбраны'}.`
+                    : 'Укажите стоимость обработки подрядчиком и собственным дроном за гектар. Расчёт не включает стоимость покупки техники и зависит от вашей комплектации.'}
+                </p>
+              </>
+            )}
             <ContactForm compact />
-            <small>Оценка по введённым данным, не является коммерческим предложением.</small>
+            {!mobile && <small>Оценка по введённым данным, не является коммерческим предложением.</small>}
           </aside>
         </div>
       </div>
@@ -779,10 +854,17 @@ function Calculator() {
 }
 
 function Steps() {
+  const mobile = useMobile()
   return (
     <section className="section-band steps-section" id="steps">
       <div className="content-wrap">
-        <SectionTitle description="От заявки до первого вылета — обычно несколько недель.">
+        <SectionTitle
+          description={
+            mobile
+              ? 'От заявки до вылета — несколько недель.'
+              : 'От заявки до первого вылета — обычно несколько недель.'
+          }
+        >
           Как проходит внедрение полного цикла
         </SectionTitle>
         <div className="steps-grid">
@@ -819,7 +901,7 @@ function Cases() {
     <section className="section-band cases-section" id="cases">
       <div className="content-wrap">
         <SectionTitle description="Три проекта с цифрами до и после.">
-          Как это работает у наших клиентов
+          Как это работает у наших клиентов
         </SectionTitle>
         <div className="cases-grid">
           {cases.map(([label, title, text], index) => (
@@ -849,6 +931,7 @@ function Cases() {
 }
 
 function Partners() {
+  const mobile = useMobile()
   const [offset, setOffset] = useState(0)
   const partners = [
     ['Поставщики техники', 'drone'],
@@ -862,26 +945,34 @@ function Partners() {
     <section className="partners-section" id="partners">
       <div className="content-wrap">
         <SectionTitle>Наши партнёры</SectionTitle>
-        <div className="carousel">
-          <button
-            type="button"
-            aria-label="Назад"
-            onClick={() => setOffset((offset + partners.length - 1) % partners.length)}
-          >
-            <img src={chevron} alt="" />
-          </button>
-          <div className="partner-grid">
-            {[...partners.slice(offset), ...partners.slice(0, offset)].map(([partner, icon]) => (
-              <div className="partner-mark" key={partner}>
-                <Artwork name={icon} />
-                <strong>{partner}</strong>
-              </div>
-            ))}
+        {mobile ? (
+          <PartnerLogos />
+        ) : (
+          <div className="carousel">
+            <button
+              type="button"
+              aria-label="Назад"
+              onClick={() => setOffset((offset + partners.length - 1) % partners.length)}
+            >
+              <img src={chevron} alt="" />
+            </button>
+            <div className="partner-grid">
+              {[...partners.slice(offset), ...partners.slice(0, offset)].map(([partner, icon]) => (
+                <div className="partner-mark" key={partner}>
+                  <Artwork name={icon} />
+                  <strong>{partner}</strong>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-label="Вперёд"
+              onClick={() => setOffset((offset + 1) % partners.length)}
+            >
+              <img src={chevron} alt="" />
+            </button>
           </div>
-          <button type="button" aria-label="Вперёд" onClick={() => setOffset((offset + 1) % partners.length)}>
-            <img src={chevron} alt="" />
-          </button>
-        </div>
+        )}
       </div>
     </section>
   )
@@ -914,6 +1005,8 @@ function Team() {
 }
 
 function Blog() {
+  const mobile = useMobile()
+  const touchStart = useRef<[number, number] | null>(null)
   const [offset, setOffset] = useState(0)
   const articles = [
     [
@@ -945,9 +1038,28 @@ function Blog() {
             aria-label="Назад"
             onClick={() => setOffset((offset + articles.length - 1) % articles.length)}
           >
-            <img src={chevron} alt="" />
+            <img src={mobile ? arrow : chevron} alt="" />
           </button>
-          <div className="blog-grid">
+          <div
+            className="blog-grid"
+            aria-live={mobile ? 'polite' : undefined}
+            onTouchStart={(event) => {
+              const t = event.touches[0]
+              touchStart.current = mobile && event.touches.length === 1 ? [t.clientX, t.clientY] : null
+            }}
+            onTouchCancel={() => {
+              touchStart.current = null
+            }}
+            onTouchEnd={(event) => {
+              const start = touchStart.current
+              if (!start) return
+              touchStart.current = null
+              const dx = event.changedTouches[0].clientX - start[0]
+              const dy = event.changedTouches[0].clientY - start[1]
+              if (Math.abs(dx) > Math.max(45, Math.abs(dy)))
+                setOffset((index) => (index + (dx < 0 ? 1 : -1) + articles.length) % articles.length)
+            }}
+          >
             {[...articles.slice(offset), ...articles.slice(0, offset)].map(
               ([icon, category, title, text]) => (
                 <article className="blog-card" key={title}>
@@ -958,14 +1070,14 @@ function Blog() {
                     <span>{category}</span>
                     <h3>{title}</h3>
                     <p>{text}</p>
-                    <a href="#callback">Читать </a>
+                    <a href="#callback">Читать {mobile && <img src={arrow} alt="" />}</a>
                   </div>
                 </article>
               ),
             )}
           </div>
           <button type="button" aria-label="Вперёд" onClick={() => setOffset((offset + 1) % articles.length)}>
-            <img src={chevron} alt="" />
+            <img src={mobile ? arrow : chevron} alt="" />
           </button>
         </div>
       </div>
@@ -995,35 +1107,77 @@ function Documents() {
 }
 
 function ContactForm({ compact = false }: { compact?: boolean }) {
-  const [sent, setSent] = useState(false)
-  return sent ? (
-    <p className="form-success" role="status">
-      Заявка подготовлена. Спасибо! Мы свяжемся с вами.
-    </p>
-  ) : (
+  const [prepared, setPrepared] = useState(false)
+  const mobile = useMobile()
+  const [channel, setChannel] = useState('')
+  return (
     <form
       className={compact ? 'contact-form compact-form' : 'contact-form'}
+      onChange={() => setPrepared(false)}
       onSubmit={(event) => {
         event.preventDefault()
-        setSent(true)
+        setPrepared(true)
       }}
     >
       <label className="sr-only" htmlFor={compact ? 'name-compact' : 'name'}>
         Ваше имя
       </label>
-      <input id={compact ? 'name-compact' : 'name'} name="name" placeholder="Ваше имя" required />
-      <label className="sr-only" htmlFor={compact ? 'contact-compact' : 'contact'}>
-        Телефон или e-mail
-      </label>
       <input
-        id={compact ? 'contact-compact' : 'contact'}
-        name="contact"
-        placeholder="Удобный способ связи"
+        autoComplete="name"
+        id={compact ? 'name-compact' : 'name'}
+        name="name"
+        placeholder="Ваше имя"
         required
       />
+      {mobile && (
+        <select
+          name="channel"
+          aria-label="Удобный способ связи"
+          required
+          value={channel}
+          onChange={(event) => setChannel(event.target.value)}
+        >
+          <option value="" disabled>
+            Удобный способ связи
+          </option>
+          <option>Телефон</option>
+          <option>Электронная почта</option>
+          <option>Telegram</option>
+        </select>
+      )}
+      {(!mobile || channel) && (
+        <>
+          <label className="sr-only" htmlFor={compact ? 'contact-compact' : 'contact'}>
+            {mobile ? channel : 'Телефон или e-mail'}
+          </label>
+          <input
+            id={compact ? 'contact-compact' : 'contact'}
+            name="contact"
+            type={
+              mobile && channel === 'Электронная почта'
+                ? 'email'
+                : mobile && channel === 'Телефон'
+                  ? 'tel'
+                  : 'text'
+            }
+            autoComplete={
+              channel === 'Телефон' ? 'tel' : channel === 'Электронная почта' ? 'email' : undefined
+            }
+            placeholder={mobile ? channel : 'Удобный способ связи'}
+            required
+          />
+        </>
+      )}
       {!compact && (
         <div className="form-row">
-          <input name="area" aria-label="Площадь, га" type="number" min="1" placeholder="Площадь, га" />
+          <input
+            name="area"
+            aria-label="Площадь, га"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            placeholder="Площадь, га"
+          />
           <select aria-label="Регион" name="region" defaultValue="">
             <option value="" disabled>
               Регион
@@ -1044,17 +1198,27 @@ function ContactForm({ compact = false }: { compact?: boolean }) {
       <button className="button button-lime" type="submit">
         {compact ? 'Получить точный расчёт' : 'Запросить расчёт'}{' '}
       </button>
+      {prepared && (
+        <p className="form-success" role="status">
+          Данные заполнены. Отправка заявок с сайта пока не подключена.
+        </p>
+      )}
     </form>
   )
 }
 
 function Callback() {
+  const mobile = useMobile()
   return (
     <section className="callback-section" id="callback">
       <div className="content-wrap callback-layout">
         <div>
-          <h2>Пришлём расчёт по вашим площадям</h2>
-          <p>Заполните несколько полей — подготовим комплектацию, стоимость и срок окупаемости.</p>
+          <h2>Пришлём расчёт по вашим площадям</h2>
+          <p>
+            {mobile
+              ? 'Заполните форму — подготовим комплектацию, стоимость и срок окупаемости в течение 1 рабочего дня'
+              : 'Заполните несколько полей — подготовим комплектацию, стоимость и срок окупаемости.'}
+          </p>
         </div>
         <ContactForm />
       </div>
@@ -1063,6 +1227,7 @@ function Callback() {
 }
 
 function Footer() {
+  const mobile = useMobile()
   return (
     <footer className="site-footer" id="contacts">
       <div className="content-wrap">
@@ -1072,6 +1237,7 @@ function Footer() {
               <img src={Logo} alt="Аграс" />
             </a>
 
+            <strong className="footer-caption">Агродроны для вашего бизнеса</strong>
             <p>Внедрение агродронов под ключ: подбор, прицепные комплекты, обучение пилотов и сервис 24/7.</p>
           </div>
 
@@ -1114,11 +1280,20 @@ function Footer() {
             </a>
           </div>
         </div>
-        <div className="footer-landscape" aria-hidden="true">
-          <img src={DroneImage} alt="" />
-        </div>
+        {mobile ? (
+          <a className="footer-map" href="#regional-map">
+            <svg aria-hidden="true" viewBox="0 0 1200 608">
+              <use href="#region-outlines" />
+            </svg>
+            <span>Карта регионов</span>
+          </a>
+        ) : (
+          <div className="footer-landscape" aria-hidden="true">
+            <img src={DroneImage} alt="" />
+          </div>
+        )}
         <div className="footer-bottom">
-          <span>© 2026 Аграс. Все права защищены.</span>
+          <span>{mobile ? '© 2026 Все права защищены' : '© 2026 Аграс. Все права защищены.'}</span>
           <a href="#documents">Политика конфиденциальности</a>
           <a href="#documents">Политика обработки персональных данных</a>
           <span>Сайт не является публичной офертой</span>
