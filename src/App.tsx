@@ -32,33 +32,33 @@ const products = Array.from({ length: 8 }, () => ({
 const directions = [
   [
     'Внедрение под ключ',
-    'Аудит полей, подбор конфигурации, поставка, регистрация, обучение и сервис. Один договор, один ответственный.',
-    'Как проходит проект',
+    <>Аудит полей, подбор конфигурации, поставка, регистрация, обучение<br/>и сервис. Один договор, один ответственный.</>,
+    'как проходит проект',
   ],
   [
     'Агродроны Аграс',
-    'Опрыскивание, внесение удобрений и аэросъёмка. Подберём технику под площадь и культуры.',
-    'Смотреть модели',
+    'Опрыскивание, внесение удобрений, аэросъёмка',
+    'смотреть модели',
   ],
   [
     'Прицепные комплекты',
-    'Собственное производство: перевозка, хранение, растворный узел, генератор и площадка для пилота.',
-    'Собрать комплект',
+    <>Перевозка, хранение, растворный узел,<br/>генератор, площадка для пилота.<br/>Под вашу конфигурацию.</>,
+    'собрать комплект',
   ],
   [
     'Сервис 24/7',
-    'Круглосуточный приём заявок, выезд инженера по SLA, склад запчастей и подменный борт.',
-    'Условия сервиса',
+    <>Круглосуточный приём заявок, выезд<br/>инженера по SLA, склад ЗЧ, подменный<br/>борт на время ремонта.</>,
+    'условия сервиса',
   ],
   [
     'Компоненты и запчасти',
-    'Аккумуляторы, форсунки, насосы, генераторы, пропеллеры и распылители со склада и под заказ.',
-    'Каталог запчастей',
+    <>Аккумуляторы, форсунки, насосы, генераторы, пропеллеры,<br/>распылители. Со склада и под заказ.</>,
+    'каталог запчастей',
   ],
   [
     'Обучение пилотов',
-    'Теория и практика на вашей технике. На выходе сертифицированный пилот, готовый к самостоятельной работе.',
-    'Программа курса',
+    <>Курс [N] часов теории и практики на вашей технике.<br/>На выходе — сертификат и пилот, готовый<br/>работать самостоятельно.</>,
+    'программа курса',
   ],
 ]
 
@@ -543,9 +543,20 @@ function Directions() {
               <h3>{title}</h3>
               <p>
                 {text}
-                {index < 2 && (
+                {index === 0 && (
                   <span className="direction-detail">
-                    От компактных моделей для садов до флагманов на 40+ литров. С НДС, с регистрацией.
+                    N моделей в наличии — от компактных для садов до флагманов на 40+<br/>
+                    литров. С НДС, с регистрацией.
+                  </span>
+                )}
+                {index === 1 && (
+                  <span className="direction-detail">
+                    N моделей в наличии — от компактных для садов до<br/>флагманов на 40+ литров. С НДС, с регистрацией.
+                  </span>
+                )}
+                {index === 4 && (
+                  <span className="direction-detail">
+                    Доставка [N] дней.
                   </span>
                 )}
               </p>
@@ -1186,21 +1197,9 @@ function ContactForm({ compact = false }: { compact?: boolean }) {
       <label className="sr-only" htmlFor={compact ? 'name-compact' : 'name'}>
         Ваше имя
       </label>
-      <input
-        autoComplete="name"
-        id={compact ? 'name-compact' : 'name'}
-        name="name"
-        placeholder="Ваше имя"
-        required
-      />
+      <input autoComplete="name" id={compact ? 'name-compact' : 'name'} name="name" placeholder="Ваше имя" required/>
       {mobile && (
-        <select
-          name="channel"
-          aria-label="Удобный способ связи"
-          required
-          value={channel}
-          onChange={(event) => setChannel(event.target.value)}
-        >
+        <select name="channel" aria-label="Удобный способ связи" required value={channel} onChange={(event) => setChannel(event.target.value)}>
           <option value="" disabled>
             Удобный способ связи
           </option>
@@ -1234,18 +1233,10 @@ function ContactForm({ compact = false }: { compact?: boolean }) {
       )}
       {!compact && (
         <div className="form-row">
-          <input
-            name="area"
-            aria-label="Площадь, га"
-            type="number"
-            inputMode="numeric"
-            min="1"
-            placeholder="Площадь, га"
-          />
+          <input name="area" aria-label="Площадь, га" type="number" inputMode="numeric" min="1" placeholder="Площадь, га"/>
+
           <select aria-label="Регион" name="region" defaultValue="">
-            <option value="" disabled>
-              Регион
-            </option>
+            <option value="" disabled>Регион</option>
             <option>Центральный</option>
             <option>Южный</option>
             <option>Приволжский</option>
