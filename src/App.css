@@ -627,7 +627,6 @@ h1 span + span {
 .case-category,
 .blog-copy > span {
   font-size: 0.75rem;
-  color: #666;
 }
 .step-item strong {
   display: block;
