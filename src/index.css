@@ -19,12 +19,10 @@
 }
 
 html {
-  min-width: 35.5556vh;
   scroll-behavior: smooth;
 }
 
 body {
-  min-width: 35.5556vh;
   min-height: 100vh;
   margin: 0;
 }
