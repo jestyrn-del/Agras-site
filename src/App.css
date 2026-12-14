@@ -980,6 +980,13 @@ legend,
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+.artwork--company {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: 64px;
+  object-fit: contain;
+}
 @media (width < 70em) {
   .content-wrap,
   .site-header {

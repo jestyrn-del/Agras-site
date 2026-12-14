@@ -83,9 +83,27 @@ const paths = {
     </>
   ),
 }
-export type ArtworkName = keyof typeof paths
+export type CompanyLogoName = keyof typeof companyLogos;
+
+export type ArtworkName =
+  | keyof typeof paths
+  | CompanyLogoName;
 
 export function Artwork({ name }: { name: ArtworkName }) {
+  // Отображение логотипов компаний
+  if (name in companyLogos) {
+    return (
+      <img
+        src={companyLogos[name as CompanyLogoName]}
+        alt=""
+        aria-hidden="true"
+        className="artwork artwork--company"
+        loading="lazy"
+      />
+    );
+  }
+
+  // Отображение существующих SVG-иконок
   return (
     <svg
       aria-hidden="true"
@@ -97,7 +115,7 @@ export function Artwork({ name }: { name: ArtworkName }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {paths[name]}
+      {paths[name as keyof typeof paths]}
     </svg>
-  )
+  );
 }
