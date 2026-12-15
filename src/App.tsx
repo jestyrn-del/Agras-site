@@ -1006,22 +1006,21 @@ function Partners() {
 
 function Team() {
   const roles = [
-    ['Подбор и расчёт', 'Экономика и комплектация'],
-    ['Сервисный инженер', 'Диагностика и выезд'],
-    ['Пилот-инструктор', 'Обучение и практика'],
+    ['Иванов Иван Иванович', 'руководитель направления', 'Считает окупаемость и подбирает решение'],
+    ['Иванов Иван Иванович', 'сервисный инженер', 'Считает окупаемость и подбирает решение'],
+    ['Иванов Иван Иванович', 'пилот-инструктор', 'Обучает и принимает экзамен'],
   ]
   return (
     <section className="section-band team-section" id="team">
       <div className="content-wrap">
         <SectionTitle>Команда</SectionTitle>
         <div className="team-grid">
-          {roles.map(([role, description], index) => (
-            <article className="team-card" key={role}>
-              <div className={`team-portrait portrait-${index}`}>
-                <Artwork name={(['calculator', 'tools', 'drone'] as const)[index]} />
-              </div>
-              <h3>{role}</h3>
-              <p>{typeset(description)}</p>
+          {roles.map(([name, role, description], index) => (
+            <article className="team-card" key={name}>
+              <div className={`team-portrait portrait-${index}`} />
+              <h3>{name}</h3>
+              <p>{typeset(role)}</p>
+              <span>{description}</span>
             </article>
           ))}
         </div>
