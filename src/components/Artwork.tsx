@@ -1,19 +1,6 @@
-import AgroDrone from '../../public/Assets/Company-AgroDrone.svg';
-import AgroPlaner from '../../public/Assets/Company-AgroPalner.svg';
-import AgroSputnik from '../../public/Assets/Company-AgroSput.svg';
-import AgroSphere from '../../public/Assets/Company-AgroSphere.svg';
-import Albatros from '../../public/Assets/Company-Albatros.svg';
-import Lipeck from '../../public/Assets/Company-Lipeck.svg';
-
-const companyLogos = {
-  agroDrone: AgroDrone,
-  agroPlaner: AgroPlaner,
-  agroSputnik: AgroSputnik,
-  agroSphere: AgroSphere,
-  albatros: Albatros,
-  lipeck: Lipeck,
-} as const;
-
+import logos from '../assets/partners.png'
+import { companyLogos, type CompanyLogoName } from '../partners'
+export type { CompanyLogoName } from '../partners'
 // Decorative vector artwork. Each pictogram is paired with its text in the page.
 const paths = {
   drone: (
@@ -83,27 +70,18 @@ const paths = {
     </>
   ),
 }
-export type CompanyLogoName = keyof typeof companyLogos;
 
-export type ArtworkName =
-  | keyof typeof paths
-  | CompanyLogoName;
+export type ArtworkName = keyof typeof paths | CompanyLogoName
 
 export function Artwork({ name }: { name: ArtworkName }) {
-  // Отображение логотипов компаний
   if (name in companyLogos) {
+    const logo = companyLogos[name as CompanyLogoName]
     return (
-      <img
-        src={companyLogos[name as CompanyLogoName]}
-        alt=""
-        aria-hidden="true"
-        className="artwork artwork--company"
-        loading="lazy"
-      />
-    );
+      <svg viewBox={logo.viewBox} role="img" aria-label={logo.name}>
+        <image href={logos} width="1406" height="488" />
+      </svg>
+    )
   }
-
-  // Отображение существующих SVG-иконок
   return (
     <svg
       aria-hidden="true"
@@ -117,5 +95,5 @@ export function Artwork({ name }: { name: ArtworkName }) {
     >
       {paths[name as keyof typeof paths]}
     </svg>
-  );
+  )
 }

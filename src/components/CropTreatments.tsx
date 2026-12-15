@@ -9,11 +9,8 @@ const examples: Record<string, Treatment> = {
   'Картофель и овощи': { passes: '6', loss: '5' },
 }
 
-export default function CropTreatments({ crops, visible }: { crops: string[]; visible: boolean }) {
+export default function CropTreatments({ crops }: { crops: string[] }) {
   const [values, setValues] = useState(examples)
-  // Preserve edits if rotating the phone switches to the desktop layout.
-  if (!visible) return null
-
   function update(crop: string, key: keyof Treatment, value: string) {
     setValues((current) => ({ ...current, [crop]: { ...current[crop], [key]: value } }))
   }

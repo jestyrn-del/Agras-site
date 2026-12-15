@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useCompactHeader, useMobile } from './useMobile'
 import CropTreatments from './components/CropTreatments'
 import { PartnerLogos } from './components/PartnerLogos'
+import { partnerCount } from './partners'
 
 import FieldMap from './components/FieldMap/FieldMap'
 
@@ -32,32 +33,28 @@ const products = Array.from({ length: 8 }, () => ({
 const directions = [
   [
     'Внедрение под ключ',
-    <>Аудит полей, подбор конфигурации, поставка, регистрация, обучение<br/>и сервис. Один договор, один ответственный.</>,
+    'Аудит полей, подбор конфигурации, поставка, регистрация, обучение и сервис. Один договор, один ответственный.',
     'как проходит проект',
   ],
-  [
-    'Агродроны Аграс',
-    'Опрыскивание, внесение удобрений, аэросъёмка',
-    'смотреть модели',
-  ],
+  ['Агродроны Аграс', 'Опрыскивание, внесение удобрений, аэросъёмка', 'смотреть модели'],
   [
     'Прицепные комплекты',
-    <>Перевозка, хранение, растворный узел,<br/>генератор, площадка для пилота.<br/>Под вашу конфигурацию.</>,
+    'Перевозка, хранение, растворный узел, генератор, площадка для пилота. Под\xa0вашу\xa0конфигурацию.',
     'собрать комплект',
   ],
   [
     'Сервис 24/7',
-    <>Круглосуточный приём заявок, выезд<br/>инженера по SLA, склад ЗЧ, подменный<br/>борт на время ремонта.</>,
+    'Круглосуточный приём заявок, выезд инженера по SLA, склад ЗЧ, подменный борт на время ремонта.',
     'условия сервиса',
   ],
   [
     'Компоненты и запчасти',
-    <>Аккумуляторы, форсунки, насосы, генераторы, пропеллеры,<br/>распылители. Со склада и под заказ.</>,
+    'Аккумуляторы, форсунки, насосы, генераторы, пропеллеры, распылители. Со склада и под заказ.',
     'каталог запчастей',
   ],
   [
     'Обучение пилотов',
-    <>Курс [N] часов теории и практики на вашей технике.<br/>На выходе — сертификат и пилот, готовый<br/>работать самостоятельно.</>,
+    'Курс [N] часов теории и практики на вашей технике. На выходе — сертификат и пилот, готовый работать\xa0самостоятельно.',
     'программа курса',
   ],
 ]
@@ -69,7 +66,7 @@ const problems = [
   ],
   [
     'Борт встал в разгар обработки',
-    'Сервис 24/7: приём заявки круглосуточно, выезд инженера и подменный дрон на время ремонт.',
+    'Сервис 24/7: приём заявки круглосуточно, выезд инженера и подменный дрон на время ремонта',
   ],
   [
     'Не проходит по бюджету и бухгалтерии',
@@ -85,50 +82,53 @@ const processSteps = [
   [
     'Аудит',
     '1–3 дня',
-    <>Смотрим площади, культуры, рельеф, число<br/>обработок. Считаем окупаемость<br/>по вашим цифрам</>,
+    'Смотрим площади, культуры, рельеф, число обработок. Считаем окупаемость по\xa0вашим\xa0цифрам',
     'расчёт и рекомендация по комплектации',
   ],
   [
     'Подбор и КП',
     '2–5 дней',
-    <>Подбираем решение под задачу и бюджет.<br/>Показываем два-три варианта — от<br/>минимального до оптимального</>,
+    'Подбираем решение под задачу и бюджет. Показываем два-три варианта — от минимального до\xa0оптимального',
     'коммерческое предложение с ценой и сроками',
   ],
   [
     'Поставка и оформление',
     '2–5 дней',
-    <>Подготавливаем технику, документы,<br/>передаём прицепной комплекс</>,
+    'Подготавливаем технику, документы, передаём прицепной\xa0комплекс',
     'борт готов к вылету, документы в порядке',
   ],
   [
     'Обучение пилота',
     '5–10 дней',
-    <>Теория, наземные проверки, практика<br/>на вашем поле с вашими препаратами. Разбираем аварийные ситуации</>,
+    'Теория, наземные проверки, практика на вашем поле с\xa0вашими препаратами. Разбираем аварийные ситуации',
     'пилот с сертификатом, самостоятельная работа',
   ],
   [
     'Сервисное сопровождение',
     'постоянно',
-    <>Плановое ТО, склад ЗЧ, круглосуточная линия,<br/>подменный борт. Ведём историю по каждому<br/>серийному номеру</>,
+    'Плановое ТО, склад ЗЧ, круглосуточная линия, подменный борт. Ведём историю по каждому серийному номеру',
     'техника работает весь сезон',
   ],
 ]
 
 const cases = [
   [
-    'Регион • 5 га',
+    'Регион • 5 ГА',
+    'пропашные, 5ГА',
     'Хозяйство, регион',
-    'Обрабатывали наземным опрыскивателем: много проходов и потери от вытаптывания. Взяли дрон с прицепом и обучили своего пилота.',
+    'Обрабатывали наземным опрыскивателем: [N] проходов, потери от вытаптывания на пропашных до [N]%. Взяли [модель] с прицепом на 2 борта и обучили своего пилота. Итог: обработка за [N] часов вместо [N] дней, экономия [N] ₽ за сезон.',
   ],
   [
-    'Сад • сервис 24/7',
+    'Регион • 5 ГА',
+    'пропашные, 5ГА',
     'Хозяйство, регион, сад',
-    'Техника не заходила в междурядья после дождя. Подобрали модель и сервисный контракт для своевременных обработок.',
+    'Проблема: техника не заходила в междурядья после дождя. Решение: [модель] + сервисный контракт. Итог: [N] обработок в срок, ни одного простоя дольше [N] часов.',
   ],
   [
-    'Сервисная компания',
-    'Сервисная компания, регион',
-    'Взяли четыре борта и два прицепа для работы на сторону. Комплекс помогает планировать загрузку и сезонные работы.',
+    'Регион • Сервисная компания',
+    'сервисная',
+    'Сервисная компания, [регион]',
+    'Взяли четыре борта и два прицепа для работы на сторону. Итог: [N] га за сезон, окупаемость [N] сезона.',
   ],
 ]
 
@@ -149,23 +149,21 @@ const quizOptions = [
     'Запчасти и компоненты',
     'Внедрение под ключ — «с нуля, подберите всё»',
   ],
-  ['Зерновые', 'Пропашные культуры', 'Сады и виноградники', 'Картофель и овощи'],
-  ['До 500 га', '500–1 500 га', '1 500–3 000 га', 'Более 3 000 га'],
-  ['1–2 обработки', '3–4 обработки', '5 и более'],
-  ['Свой опрыскиватель', 'Есть пилот', 'Ничего из перечисленного'],
-  ['В ближайший месяц', 'В этом сезоне', 'Пока изучаю варианты'],
-  ['По телефону', 'В мессенджере', 'По электронной почте'],
+  ['До 300 га', '300–1000 га', '1000–3000 га', 'Больше 3000 га', 'Пока не знаю точно'],
+  ['Зерновые', 'Пропашные', 'Свёкла', 'Сады и виноградники', 'Картофель и овощи', 'Другое'],
+  ['Опрыскивание СЗР', 'Внесение удобрений (гранулы)', 'Аэросъёмка и карты полей', 'Всё перечисленное'],
+  ['Свой сотрудник — нужно обучить', 'Наймём оператора', 'Планируем отдавать на аутсорс', 'Пока не решили'],
+  ['Свои средства', 'Лизинг', 'Субсидия или грант', 'Пока считаем бюджет'],
 ]
-
 const quizQuestions = [
   'Какие услуги или товары вас интересуют?',
-  'Какие культуры обрабатываете?',
-  'Какова площадь хозяйства?',
-  'Сколько обработок проводите за сезон?',
-  'Какая техника и команда уже есть?',
-  'Когда планируете начать?',
-  'Как с вами удобнее связаться?',
+  'Какая площадь обработки за сезон?',
+  'Что обрабатываете?',
+  'Что планируете делать дроном?',
+  'Кто будет летать?',
+  'Как планируете оплачивать?',
 ]
+const quizTitles = ['Направление', 'Площадь', 'Культуры', 'Задачи', 'Пилот', 'Финансирование']
 
 type NavMenuGroup = {
   title: string
@@ -267,11 +265,19 @@ const navLinks: NavLink[] = [
   },
 ]
 
+// Bind short Russian conjunctions and prepositions to the following word.
+function typeset(text: string) {
+  return text.replace(
+    /(^|[\s(«])([авикосуя]|во|со|но|да|за|на|по|до|из|от|об|не|ни|то|или|для|под|при|без|как|над|что|через) +(?=\S)/giu,
+    '$1$2\u00a0',
+  )
+}
+
 function SectionTitle({ children, description }: { children: string; description?: string }) {
   return (
     <div className="section-title">
-      <h2>{children}</h2>
-      {description && <p>{description}</p>}
+      <h2>{typeset(children)}</h2>
+      {description && <p>{typeset(description)}</p>}
     </div>
   )
 }
@@ -540,25 +546,17 @@ function Directions() {
               key={title}
             >
               <span className="direction-number">{index + 1}</span>
-              <h3>{title}</h3>
+              <h3>{typeset(title)}</h3>
               <p>
-                {text}
-                {index === 0 && (
+                {typeset(text)}
+                {index < 2 && (
                   <span className="direction-detail">
-                    N моделей в наличии — от компактных для садов до флагманов на 40+<br/>
-                    литров. С НДС, с регистрацией.
+                    {typeset(
+                      'N моделей в наличии — от компактных для садов до флагманов на 40+ литров. С НДС, с регистрацией.',
+                    )}
                   </span>
                 )}
-                {index === 1 && (
-                  <span className="direction-detail">
-                    N моделей в наличии — от компактных для садов до<br/>флагманов на 40+ литров. С НДС, с регистрацией.
-                  </span>
-                )}
-                {index === 4 && (
-                  <span className="direction-detail">
-                    Доставка [N] дней.
-                  </span>
-                )}
+                {index === 4 && <span className="direction-detail">Доставка [N] дней.</span>}
               </p>
               <a href={['#steps', '#models', '#trailers'][index] ?? '#callback'}>{action}</a>
             </article>
@@ -583,8 +581,8 @@ function Situations() {
         <div className="problem-grid">
           {problems.map(([problem, solution]) => (
             <article className="problem-row" key={problem}>
-              <p>{problem}</p>
-              <p>{solution}</p>
+              <p>{typeset(problem)}</p>
+              <p>{typeset(solution)}</p>
             </article>
           ))}
         </div>
@@ -618,7 +616,7 @@ function Trailer() {
                 <br />
                 {count}
               </h3>
-              <p>{text}</p>
+              <p>{typeset(text)}</p>
               <div className="product-actions">
                 <a className="button button-pale" href="#quiz">
                   подобрать
@@ -636,31 +634,42 @@ function Trailer() {
 }
 
 function Quiz() {
-  const mobile = useMobile()
   const [step, setStep] = useState(0)
-  const [selected, setSelected] = useState<string[]>([])
+  const [answers, setAnswers] = useState<string[][]>(() => quizQuestions.map(() => []))
+  const selected = answers[step] ?? []
+  const shortcut = answers[0].length === 1 && quizOptions[0].slice(2, 5).includes(answers[0][0])
+  function setSelected(values: string[]) {
+    setAnswers(answers.map((answer, index) => (step === index ? values : answer)))
+  }
+  function back() {
+    setStep(shortcut ? 0 : step - 1)
+  }
   const isComplete = step === quizQuestions.length
   return (
     <section className="quiz-section" id="quiz">
+      <div className="quiz-moss" aria-hidden="true">
+        <div />
+      </div>
       <div className="content-wrap">
-        <SectionTitle
-          description={
-            mobile
-              ? 'Которые закрывают весь цикл — от выбора борта до ремонта в разгар сезона'
-              : 'Ответьте на несколько вопросов — подготовим персональную рекомендацию.'
-          }
-        >
+        <SectionTitle description="Которые закрывают весь цикл — от выбора борта до ремонта в разгар сезона">
           Подберём персональное решение под ваши цели за 7 вопросов
         </SectionTitle>
         <div className="quiz-panel">
           {isComplete ? (
             <div className="quiz-complete">
-              <span className="quiz-progress">Готово</span>
-              <h3>Спасибо, решение уже почти готово</h3>
-              <p>Оставьте контакты в форме ниже, и специалист свяжется с вами для уточнения деталей.</p>
-              <a className="button button-lime" href="#callback">
-                Оставить контакты <img className="arrow-down" src={arrow} alt="" />
-              </a>
+              <h3>Ваше персональное решение</h3>
+              <p>
+                {typeset(
+                  answers
+                    .slice(0, shortcut ? 1 : 6)
+                    .flat()
+                    .join(' · '),
+                )}
+              </p>
+              <ContactForm compact quiz />
+              <button type="button" onClick={back}>
+                Назад
+              </button>
             </div>
           ) : (
             <>
@@ -670,14 +679,8 @@ function Quiz() {
                   <i>/7</i>
                 </span>
                 <div>
-                  <span className="section-kicker">
-                    {
-                      ['Направление', 'Культуры', 'Площадь', 'Обработки', 'Оснащение', 'Сроки', 'Контакты'][
-                        step
-                      ]
-                    }
-                  </span>
-                  <h3>{quizQuestions[step]}</h3>
+                  <span className="section-kicker">{quizTitles[step]}</span>
+                  <h3>{typeset(quizQuestions[step])}</h3>
                 </div>
               </div>
               <div className="quiz-options">
@@ -698,23 +701,22 @@ function Quiz() {
                       }
                     />
 
-                    {option}
+                    {typeset(option)}
                   </label>
                 ))}
               </div>
               <div className="quiz-footer">
-                <a href="#callback">Задать вопрос без анкеты</a>
+                {step === 0 ? (
+                  <a href="#callback">Задать вопрос без анкеты</a>
+                ) : (
+                  <button type="button" onClick={back}>
+                    Назад
+                  </button>
+                )}
                 <button
                   type="button"
                   className="button button-lime"
-                  onClick={() => {
-                    setStep(
-                      step === 0 && selected.length === 1 && quizOptions[0].slice(2, 5).includes(selected[0])
-                        ? 6
-                        : step + 1,
-                    )
-                    setSelected([])
-                  }}
+                  onClick={() => setStep(shortcut ? quizQuestions.length : step + 1)}
                 >
                   Дальше <img src={arrow} alt="" />
                 </button>
@@ -727,7 +729,19 @@ function Quiz() {
   )
 }
 
-function Payback({ saving, price }: { saving: number | null; price: number }) {
+function Payback({ saving, price, example }: { saving: number | null; price: number; example: boolean }) {
+  if (example)
+    return (
+      <>
+        <h3 className="section-kicker">Окупаемость · пример</h3>
+        <output className="saving-value">2,7 сезона</output>
+        <p>
+          {typeset(
+            'Чтобы рассчитать свой срок окупаемости, укажите цену подрядчика, затем расходы на обработку своим дроном и стоимость техники. В площадь за сезон включите все проходы.',
+          )}
+        </p>
+      </>
+    )
   function formatPayback() {
     if (saving === null) return 'Введите данные'
     if (saving <= 0) return 'Нет экономии'
@@ -746,16 +760,17 @@ function Payback({ saving, price }: { saving: number | null; price: number }) {
         {formatPayback()}
       </output>
       <p>
-        {saving === null || price <= 0
-          ? 'Укажите цену подрядчика, затем расходы на обработку своим дроном и стоимость техники. В площадь за сезон включите все проходы.'
-          : `Разница в затратах за сезон составляет ${saving.toLocaleString('ru-RU')} ₽. Оценка учитывает общую площадь всех обработок и разницу тарифов без потерь урожая.`}
+        {typeset(
+          saving === null || price <= 0
+            ? 'Укажите цену подрядчика, затем расходы на обработку своим дроном и стоимость техники. В площадь за сезон включите все проходы.'
+            : `Разница в затратах за сезон составляет ${saving.toLocaleString('ru-RU')} ₽. За 5 сезонов с учётом покупки техники — ${(saving * 5 - price).toLocaleString('ru-RU')} ₽. Оценка не учитывает потери урожая.`,
+        )}
       </p>
     </>
   )
 }
 
 function Calculator() {
-  const mobile = useMobile()
   const [purchasePrice, setPurchasePrice] = useState('')
   const minArea = 100
   const maxArea = 5000
@@ -773,7 +788,7 @@ function Calculator() {
   const estimatedSaving = Math.round(hectares * costDifference)
   const droneCostField = (
     <label className="text-input-label">
-      {!mobile && '3. '}Стоимость обработки своим дроном, <span className="cost-unit">₽/га</span>
+      Стоимость обработки своим дроном, <span className="cost-unit">₽/га</span>
       <input
         type="number"
         inputMode="decimal"
@@ -803,11 +818,6 @@ function Calculator() {
               min={minArea}
               max={maxArea}
               step="100"
-              style={
-                mobile
-                  ? undefined
-                  : { backgroundSize: `${((hectares - minArea) / (maxArea - minArea)) * 100}% 100%` }
-              }
               value={hectares}
               onChange={(event) => setHectares(Number(event.target.value))}
             />
@@ -840,8 +850,8 @@ function Calculator() {
                 </label>
               ))}
             </fieldset>
-            <CropTreatments crops={selectedCrops} visible={mobile} />
-            {!mobile && droneCostField}
+            <CropTreatments crops={selectedCrops} />
+
             <label className="text-input-label">
               4. Цена обработки 1 га подрядчиком, ₽
               <input
@@ -855,7 +865,20 @@ function Calculator() {
                 onChange={(event) => setContractorCost(event.target.value)}
               />
             </label>
-            {mobile && contractorCost !== '' && (
+            <fieldset className="crop-field">
+              <legend>5. Что уже есть</legend>
+              {[
+                'Ничего, обрабатываем подрядчиком',
+                'Свой опрыскиватель и механик',
+                'Есть пилот, нужен только борт',
+              ].map((option, index) => (
+                <label key={option}>
+                  <input type="radio" name="equipment" defaultChecked={index === 0} />
+                  {typeset(option)}
+                </label>
+              ))}
+            </fieldset>
+            {contractorCost !== '' && (
               <>
                 {droneCostField}
                 <label className="text-input-label">
@@ -873,54 +896,14 @@ function Calculator() {
                 </label>
               </>
             )}
-            <fieldset className="crop-field">
-              <legend>5. Что уже есть</legend>
-              {[
-                'Ничего, обрабатываем подрядчиком',
-                'Свой опрыскиватель и механик',
-                'Есть пилот, нужен только борт',
-              ].map((option, index) => (
-                <label key={option}>
-                  <input type="radio" name="equipment" defaultChecked={index === 0} />
-                  {option}
-                </label>
-              ))}
-            </fieldset>
           </div>
           <aside className="calculator-result">
-            {mobile ? (
-              <Payback saving={hasCosts ? estimatedSaving : null} price={Number(purchasePrice)} />
-            ) : (
-              <>
-                <h3 className="section-kicker">
-                  {!hasCosts || costDifference > 0
-                    ? 'Экономия за сезон'
-                    : costDifference < 0
-                      ? 'Дополнительные затраты относительно подрядчика'
-                      : 'Разницы по затратам нет'}
-                </h3>
-                <output
-                  htmlFor="area-range drone-cost contractor-cost"
-                  className={hasCosts ? 'saving-value' : 'calculator-hint'}
-                >
-                  {hasCosts ? (
-                    `${estimatedSaving > 0 ? '+' : ''}${estimatedSaving.toLocaleString('ru-RU')} ₽`
-                  ) : (
-                    <>
-                      <Artwork name="calculator" />
-                      Введите стоимость обработки
-                    </>
-                  )}
-                </output>
-                <p>
-                  {hasCosts
-                    ? `Расчёт для ${hectares.toLocaleString('ru-RU')} га по разнице введённых затрат на гектар. Выбранные культуры: ${selectedCrops.length ? selectedCrops.join(', ') : 'не выбраны'}.`
-                    : 'Укажите стоимость обработки подрядчиком и собственным дроном за гектар. Расчёт не включает стоимость покупки техники и зависит от вашей комплектации.'}
-                </p>
-              </>
-            )}
+            <Payback
+              example={contractorCost === '' && hectares === 3000}
+              saving={hasCosts ? estimatedSaving : null}
+              price={Number(purchasePrice)}
+            />
             <ContactForm compact />
-            {!mobile && <small>Оценка по введённым данным, не является коммерческим предложением.</small>}
           </aside>
         </div>
       </div>
@@ -929,17 +912,10 @@ function Calculator() {
 }
 
 function Steps() {
-  const mobile = useMobile()
   return (
     <section className="section-band steps-section" id="steps">
       <div className="content-wrap">
-        <SectionTitle
-          description={
-            mobile
-              ? 'От заявки до вылета — несколько недель.'
-              : 'От заявки до первого вылета — обычно несколько недель.'
-          }
-        >
+        <SectionTitle description="От заявки до первого вылета — [N] недель">
           Как проходит внедрение полного цикла
         </SectionTitle>
         <div className="steps-grid">
@@ -948,12 +924,12 @@ function Steps() {
               <span className="step-number">{index + 1}</span>
               <div>
                 <div className="step-title">
-                  <h3>{title}</h3>
+                  <h3>{typeset(title)}</h3>
                   <span>{duration}</span>
                 </div>
-                <p>{text}</p>
+                <p>{typeset(text)}</p>
                 <strong>Результат:</strong>
-                <span>{result}</span>
+                <span>{typeset(result)}</span>
               </div>
             </article>
           ))}
@@ -975,26 +951,20 @@ function Cases() {
   return (
     <section className="section-band cases-section" id="cases">
       <div className="content-wrap">
-        <SectionTitle description="Три проекта с цифрами до и после.">
+        <SectionTitle description="Три проекта с цифрами до и после">
           Как это работает у наших клиентов
         </SectionTitle>
         <div className="cases-grid">
-          {cases.map(([label, title, text], index) => (
+          {cases.map(([label, category, title, text], index) => (
             <article className="case-card" key={title}>
               <div className={`case-visual case-visual-${index}`}>
                 <span>{label}</span>
-                <div className="case-icons">
-                  {[0, 1, 2].map((key) => (
-                    <Artwork name={(['plant', 'orchard', 'hangar'] as const)[index]} key={key} />
-                  ))}
-                </div>
+                <div className="case-icons" aria-hidden="true" />
               </div>
               <div className="case-copy">
-                <span className="case-category">
-                  {['Пропашные • 5 га', 'Сад • сервис', 'Сервисная компания'][index]}
-                </span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <span className="case-category">{category}</span>
+                <h3>{typeset(title)}</h3>
+                <p>{typeset(text)}</p>
                 <a href="#callback">Подробнее </a>
               </div>
             </article>
@@ -1008,14 +978,6 @@ function Cases() {
 function Partners() {
   const mobile = useMobile()
   const [offset, setOffset] = useState(0)
-  const partners = [
-    ['Поставщики техники', 'drone'],
-    ['Лизинговые компании', 'agreement'],
-    ['Сервисные центры', 'tools'],
-    ['Агросервисы', 'plant'],
-    ['Учебные площадки', 'course'],
-    ['Сельхоз\u00adпроизводители', 'grain'],
-  ] as const
   return (
     <section className="partners-section" id="partners">
       <div className="content-wrap">
@@ -1027,23 +989,12 @@ function Partners() {
             <button
               type="button"
               aria-label="Назад"
-              onClick={() => setOffset((offset + partners.length - 1) % partners.length)}
+              onClick={() => setOffset((offset + partnerCount - 1) % partnerCount)}
             >
               <img src={chevron} alt="" />
             </button>
-            <div className="partner-grid">
-              {[...partners.slice(offset), ...partners.slice(0, offset)].map(([partner, icon]) => (
-                <div className="partner-mark" key={partner}>
-                  <Artwork name={icon} />
-                  <strong>{partner}</strong>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              aria-label="Вперёд"
-              onClick={() => setOffset((offset + 1) % partners.length)}
-            >
+            <PartnerLogos offset={offset} />
+            <button type="button" aria-label="Вперёд" onClick={() => setOffset((offset + 1) % partnerCount)}>
               <img src={chevron} alt="" />
             </button>
           </div>
@@ -1070,7 +1021,7 @@ function Team() {
                 <Artwork name={(['calculator', 'tools', 'drone'] as const)[index]} />
               </div>
               <h3>{role}</h3>
-              <p>{description}</p>
+              <p>{typeset(description)}</p>
             </article>
           ))}
         </div>
@@ -1085,19 +1036,16 @@ function Blog() {
   const [offset, setOffset] = useState(0)
   const articles = [
     [
-      'agreement',
       'Документы • 7 мин',
-      'Регистрация агродрона в Росавиации: пошагово',
-      'Что подготовить заранее и сколько времени занимают основные этапы.',
+      'Регистрация агродрона в Росавиации: пошагово, с перечнем документов',
+      'Что готовить заранее и сколько занимает по срокам.',
     ],
     [
-      'drone',
       'Выбор техники • 5 мин',
       'Как подобрать агродрон под площадь и культуру',
       'Разбираем важные параметры бака, производительности и комплектации.',
     ],
     [
-      'tools',
       'Сервис • 6 мин',
       'Как подготовить технику к сезону обработок',
       'Чек-лист технического обслуживания перед первым вылетом.',
@@ -1135,21 +1083,19 @@ function Blog() {
                 setOffset((index) => (index + (dx < 0 ? 1 : -1) + articles.length) % articles.length)
             }}
           >
-            {[...articles.slice(offset), ...articles.slice(0, offset)].map(
-              ([icon, category, title, text]) => (
-                <article className="blog-card" key={title}>
-                  <div className="blog-visual">
-                    <Artwork name={icon} />
-                  </div>
-                  <div className="blog-copy">
-                    <span>{category}</span>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                    <a href="#callback">Читать {mobile && <img src={arrow} alt="" />}</a>
-                  </div>
-                </article>
-              ),
-            )}
+            {[...articles.slice(offset), ...articles.slice(0, offset)].map(([category, title, text]) => (
+              <article className="blog-card" key={title}>
+                <div className="blog-visual" aria-hidden="true" />{' '}
+                <div className="blog-copy">
+                  <span>{category}</span>
+                  <h3>{typeset(title)}</h3>
+                  <p>{typeset(text)}</p>
+                  <a href="#callback">
+                    Читать <img src={arrow} alt="" />
+                  </a>
+                </div>
+              </article>
+            ))}
           </div>
           <button type="button" aria-label="Вперёд" onClick={() => setOffset((offset + 1) % articles.length)}>
             <img src={mobile ? arrow : chevron} alt="" />
@@ -1181,9 +1127,9 @@ function Documents() {
   )
 }
 
-function ContactForm({ compact = false }: { compact?: boolean }) {
+function ContactForm({ compact = false, quiz = false }: { compact?: boolean; quiz?: boolean }) {
+  const suffix = quiz ? '-quiz' : compact ? '-compact' : ''
   const [prepared, setPrepared] = useState(false)
-  const mobile = useMobile()
   const [channel, setChannel] = useState('')
   return (
     <form
@@ -1194,49 +1140,56 @@ function ContactForm({ compact = false }: { compact?: boolean }) {
         setPrepared(true)
       }}
     >
-      <label className="sr-only" htmlFor={compact ? 'name-compact' : 'name'}>
+      <label className="sr-only" htmlFor={'name' + suffix}>
         Ваше имя
       </label>
-      <input autoComplete="name" id={compact ? 'name-compact' : 'name'} name="name" placeholder="Ваше имя" required/>
-      {mobile && (
-        <select name="channel" aria-label="Удобный способ связи" required value={channel} onChange={(event) => setChannel(event.target.value)}>
-          <option value="" disabled>
-            Удобный способ связи
-          </option>
-          <option>Телефон</option>
-          <option>Электронная почта</option>
-          <option>Telegram</option>
-        </select>
-      )}
-      {(!mobile || channel) && (
+      <input autoComplete="name" id={'name' + suffix} name="name" placeholder="Ваше имя" required />
+      <select
+        name="channel"
+        aria-label="Удобный способ связи"
+        required
+        value={channel}
+        onChange={(event) => setChannel(event.target.value)}
+      >
+        <option value="" disabled>
+          Удобный способ связи
+        </option>
+        <option>Телефон</option>
+        <option>Электронная почта</option>
+        <option>Telegram</option>
+      </select>
+      {channel && (
         <>
-          <label className="sr-only" htmlFor={compact ? 'contact-compact' : 'contact'}>
-            {mobile ? channel : 'Телефон или e-mail'}
+          <label className="sr-only" htmlFor={'contact' + suffix}>
+            {channel}
           </label>
           <input
-            id={compact ? 'contact-compact' : 'contact'}
+            id={'contact' + suffix}
             name="contact"
-            type={
-              mobile && channel === 'Электронная почта'
-                ? 'email'
-                : mobile && channel === 'Телефон'
-                  ? 'tel'
-                  : 'text'
-            }
+            type={channel === 'Электронная почта' ? 'email' : channel === 'Телефон' ? 'tel' : 'text'}
             autoComplete={
               channel === 'Телефон' ? 'tel' : channel === 'Электронная почта' ? 'email' : undefined
             }
-            placeholder={mobile ? channel : 'Удобный способ связи'}
+            placeholder={channel}
             required
           />
         </>
       )}
       {!compact && (
         <div className="form-row">
-          <input name="area" aria-label="Площадь, га" type="number" inputMode="numeric" min="1" placeholder="Площадь, га"/>
+          <input
+            name="area"
+            aria-label="Площадь, га"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            placeholder="Площадь, га"
+          />
 
           <select aria-label="Регион" name="region" defaultValue="">
-            <option value="" disabled>Регион</option>
+            <option value="" disabled>
+              Регион
+            </option>
             <option>Центральный</option>
             <option>Южный</option>
             <option>Приволжский</option>
@@ -1247,11 +1200,13 @@ function ContactForm({ compact = false }: { compact?: boolean }) {
       <label className="consent">
         <input type="checkbox" required />
         <span>
-          Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности и обработкой персональных данных.
+          Нажимая кнопку, вы соглашаетесь с <a href="#privacy">политикой конфиденциальности</a> и 
+          <a href="#personal-data">политикой обработки персональных данных</a>. Не передаём контакты третьим
+          лицам.
         </span>
       </label>
       <button className="button button-lime" type="submit">
-        {compact ? 'Получить точный расчёт' : 'Запросить расчёт'}{' '}
+        {quiz ? 'Получить расчёт' : compact ? 'Получить точный расчёт' : 'Запросить расчёт'}{' '}
       </button>
       {prepared && (
         <p className="form-success" role="status">
@@ -1263,16 +1218,15 @@ function ContactForm({ compact = false }: { compact?: boolean }) {
 }
 
 function Callback() {
-  const mobile = useMobile()
   return (
     <section className="callback-section" id="callback">
       <div className="content-wrap callback-layout">
         <div>
           <h2>Пришлём расчёт по вашим площадям</h2>
           <p>
-            {mobile
-              ? 'Заполните форму — подготовим комплектацию, стоимость и срок окупаемости в течение 1 рабочего дня'
-              : 'Заполните несколько полей — подготовим комплектацию, стоимость и срок окупаемости.'}
+            {typeset(
+              'Заполните три поля — подготовим комплектацию, стоимость и срок окупаемости в течение 1 рабочего дня',
+            )}
           </p>
         </div>
         <ContactForm />
@@ -1282,7 +1236,6 @@ function Callback() {
 }
 
 function Footer() {
-  const mobile = useMobile()
   return (
     <footer className="site-footer" id="contacts">
       <div className="content-wrap">
@@ -1293,7 +1246,11 @@ function Footer() {
             </a>
 
             <strong className="footer-caption">Агродроны для вашего бизнеса</strong>
-            <p>Внедрение агродронов под ключ: подбор, прицепные комплекты, обучение пилотов и сервис 24/7.</p>
+            <p>
+              {typeset(
+                'Внедрение агродронов под ключ: подбор, прицепные комплекты собственного производства, обучение пилотов, сервис 24/7',
+              )}
+            </p>
           </div>
 
           <div className="footer-column">
@@ -1321,10 +1278,18 @@ function Footer() {
           </div>
 
           <div className="footer-details">
-            <strong>Контакты</strong>
-            <a href="#callback">Оставить заявку</a>
-
-            <span>Работаем по всей России</span>
+            <span>ООО «…»</span>
+            <span>
+              ИНН / ОГРН
+              <br />
+              КПП
+              <br />
+              Юр. адрес
+            </span>
+            <span>Режим работы</span>
+            <a href="#callback">Телефон</a>
+            <a href="#callback">Почта</a>
+            <a href="#office-map">Адрес офиса</a>
           </div>
           <div className="header-actions">
             <a href="https://t.me/">
@@ -1335,22 +1300,17 @@ function Footer() {
             </a>
           </div>
         </div>
-        {mobile ? (
-          <a className="footer-map" href="#regional-map">
-            <svg aria-hidden="true" viewBox="0 0 1200 608">
-              <use href="#region-outlines" />
-            </svg>
-            <span>Карта регионов</span>
-          </a>
-        ) : (
-          <div className="footer-landscape" aria-hidden="true">
-            <img src={DroneImage} alt="" />
-          </div>
-        )}
+        <div className="office-map" id="office-map">
+          карта
+        </div>
         <div className="footer-bottom">
-          <span>{mobile ? '© 2026 Все права защищены' : '© 2026 Аграс. Все права защищены.'}</span>
-          <a href="#documents">Политика конфиденциальности</a>
-          <a href="#documents">Политика обработки персональных данных</a>
+          <span>2026 Все права защищены</span>
+          <a id="privacy" href="#documents">
+            Политика конфиденциальности
+          </a>
+          <a id="personal-data" href="#documents">
+            Политика обработки персональных данных
+          </a>
           <span>Сайт не является публичной офертой</span>
         </div>
       </div>
